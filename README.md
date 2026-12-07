@@ -1,67 +1,131 @@
-# 📦 Inventario – Maestro-Detalle con .NET MAUI + SQLite
+# Sistema de Inventario Móvil
 
-Aplicación móvil hecha con **.NET MAUI (.NET 10)** que implementa un **Maestro-Detalle**
-entre **Categorías** (maestro) y **Productos** (detalle) usando **SQLite** (`Microsoft.Data.Sqlite`) y **Dapper** como micro-ORM.
+Aplicación móvil de gestión de inventario desarrollada con **.NET MAUI y C#**, que permite administrar productos y categorías mediante una base de datos local SQLite.
 
-Proyecto base: el desarrollado en clase (`MauiAppCITILSqlite001`). Este repositorio contiene la versión **mejorada**.
+El proyecto forma parte de la asignatura de **Computación Móvil** y tiene como objetivo aplicar los conceptos de desarrollo multiplataforma, persistencia de datos y construcción de interfaces móviles.
 
-## ✨ Mejoras respecto a la versión de clase
+## Características principales
 
-### Funcionalidad
-| Mejora | Descripción |
+- **Gestión de productos:** administración de los registros de productos del inventario.
+- **Gestión de categorías:** organización de los productos mediante categorías.
+- **Base de datos local:** almacenamiento persistente de información mediante SQLite.
+- **Interfaz multiplataforma:** desarrollo de interfaces utilizando XAML y .NET MAUI.
+- **Persistencia de datos:** separación de las operaciones de acceso a datos y las interfaces de usuario.
+
+## Tecnologías utilizadas
+
+| Tecnología | Descripción |
 |---|---|
-| **Campo nuevo `Marca`** (Producto) | Se guarda, se muestra en la lista y se edita en el formulario. |
-| **Campo nuevo `Icono`** (Categoría) | Emoji que identifica cada categoría, elegido con un `Picker`. |
-| **Maestro-detalle en una sola pantalla** | Al elegir una categoría se cargan al instante sus productos. Ya no hace falta digitar el Id y pulsar *Consultar*. |
-| **Resumen del inventario** | Total de categorías, productos y **valor del inventario** (Σ precio × stock), calculado con `LEFT JOIN` + `GROUP BY`. |
-| **Búsqueda** | Filtra los productos de la categoría por nombre o marca. |
-| **Alerta de stock bajo** | El stock ≤ 5 se muestra en rojo. |
-| **Eliminación en cascada** | Al borrar una categoría se borran sus productos en una **transacción**, previa confirmación. |
-| **Confirmación al eliminar** | Se pregunta antes de borrar categorías y productos. |
-| **Validaciones** | Nombre obligatorio, categoría obligatoria, precio y stock numéricos y ≥ 0 (acepta `2.5` y `2,5`). |
-| **Datos de ejemplo** | La primera vez que se abre la app se cargan categorías y productos de muestra. |
-| **Refresco automático** | Al volver de la pantalla de producto, la lista y los totales se actualizan (`OnAppearing`). |
+| C# | Lenguaje de programación principal. |
+| .NET MAUI | Framework para desarrollo de aplicaciones multiplataforma. |
+| XAML | Diseño de interfaces de usuario. |
+| SQLite | Base de datos local. |
+| Visual Studio Code | Entorno de desarrollo. |
+| Git y GitHub | Control de versiones y alojamiento del código fuente. |
 
-### Diseño
-* Interfaz moderna con tarjetas (`Border`), encabezado con degradado y botones con estilos propios (`Resources/Styles/Tema.xaml`).
-* **Tema claro y oscuro** automático (`AppThemeBinding`).
-* Categorías como tarjetas horizontales con resaltado de la seleccionada (`VisualStateManager`).
+## 📂 Estructura del proyecto
 
-### Código
-* **`BaseDatos`**: una única conexión compartida; crea las tablas en el orden correcto (con `FOREIGN KEY`) y **migra** bases de datos antiguas agregando las columnas nuevas sin perder datos (`ALTER TABLE … ADD COLUMN`).
-* **Inyección de dependencias** (`MauiProgram.cs`): `BaseDatos`, `Categorias` y `Productos` como *singletons*.
-* Se corrigió el fallo de la versión de clase en que `SelectionChanged` podía lanzar `NullReferenceException` al limpiar la selección.
-* Se eliminó la plantilla sin uso (`MainPage`, `AppShell`, `dotnet_bot.png`).
-
-## 🗂️ Estructura
-```
+```text
 MauiAppCITILSqlite001/
-├── Entidades/        Categoria.cs, Producto.cs
-├── Persistencia/     BaseDatos.cs, Categorias.cs, Productos.cs   (CRUD con Dapper)
-├── Utilidades/       Lectura.cs                                  (lectura segura de números)
-├── CategoriasPage    Maestro (categorías + productos de la categoría)
-├── ProductosPage     Detalle (alta / edición / baja de un producto)
-└── Resources/Styles/ Tema.xaml                                   (estilos claro/oscuro)
+│
+├── Entidades/
+│   ├── Categoria.cs
+│   └── Producto.cs
+│
+├── Persistencia/
+│   ├── BaseDatos.cs
+│   ├── Categorias.cs
+│   └── Productos.cs
+│
+├── Platforms/
+│   ├── Android/
+│   ├── iOS/
+│   ├── MacCatalyst/
+│   └── Windows/
+│
+├── Resources/
+│   ├── AppIcon/
+│   ├── Fonts/
+│   ├── Images/
+│   ├── Splash/
+│   └── Styles/
+│
+├── Utilidades/
+│   └── Lectura.cs
+│
+├── App.xaml
+├── App.xaml.cs
+├── MauiProgram.cs
+├── CategoriasPage.xaml
+├── CategoriasPage.xaml.cs
+├── ProductosPage.xaml
+├── ProductosPage.xaml.cs
+└── MauiAppCITILSqlite001.csproj
 ```
 
-## 🗄️ Modelo de datos
+## ⚙️ Requisitos previos
+
+Para ejecutar y trabajar con el proyecto se requiere:
+
+- Windows 10 o superior.
+- .NET SDK compatible con el proyecto.
+- .NET MAUI Workload.
+- Android SDK para compilar y ejecutar la aplicación en Android.
+- Visual Studio Code.
+- Extensión C# para Visual Studio Code.
+
+## Instalación y ejecución
+
+**1. Clonar el repositorio**
+
+```bash
+git clone https://github.com/JeromeMolina/Inventario.git
 ```
-Categorias (1) ───────< (N) Productos
-  Id PK                      Id PK
-  Nombre                     Nombre
-  Descripcion                Marca          ← nuevo
-  Icono          ← nuevo     Descripcion
-                             Precio
-                             Stock
-                             CategoriaId FK
+
+**2. Ingresar al directorio del proyecto**
+
+```bash
+cd Inventario
 ```
 
-## ▶️ Cómo ejecutarlo
-1. Visual Studio 2026 / 2022 con la carga de trabajo **.NET Multi-platform App UI** y **.NET 10**.
-2. Abrir `MauiAppCITILSqlite001.slnx` (o el `.csproj`).
-3. Elegir un emulador Android (o *Windows Machine*) y ejecutar con **F5**.
+**3. Restaurar las dependencias**
 
-Paquetes NuGet: `Dapper 2.1.100`, `Microsoft.Data.Sqlite 10.0.15`.
+```bash
+dotnet restore
+```
 
-> Si ya había ejecutado la versión de clase en el mismo emulador, la base `inventario.db` existente se **actualiza sola**.
-> Si desea empezar de cero, desinstale la app del emulador.
+**4. Verificar los workloads necesarios**
+
+```bash
+dotnet workload restore
+```
+
+**5. Compilar el proyecto**
+
+```bash
+dotnet build
+```
+
+Para compilar específicamente para Android, se necesita tener configurado el Android SDK y el entorno de desarrollo correspondiente.
+
+## Persistencia de datos
+
+La aplicación utiliza SQLite como sistema de almacenamiento local, permitiendo conservar los datos de productos y categorías en una base de datos dentro del dispositivo.
+
+La lógica de persistencia se encuentra organizada en la carpeta `Persistencia`, separando la configuración de la base de datos de las operaciones relacionadas con productos y categorías.
+
+## Objetivo académico
+
+Aplicar los conocimientos adquiridos en Computación Móvil mediante el desarrollo de una aplicación multiplataforma que integre interfaces gráficas, programación en C# y almacenamiento de información utilizando una base de datos SQLite.
+
+## 👨‍💻 Autor
+
+**Jerome Ismael Molina Cortez**
+
+Estudiante de Ingeniería en Tecnologías de la Información.
+
+GitHub: [@JeromeMolina](https://github.com/JeromeMolina)
+
+---
+
+Proyecto académico desarrollado con fines educativos.
