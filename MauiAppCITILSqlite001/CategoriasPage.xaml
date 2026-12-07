@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ent="clr-namespace:MauiAppCITILSqlite001.Entidades"
+             x:Class="MauiAppCITILSqlite001.CategoriasPage"
+             Title="Inventario"
+             BackgroundColor="{AppThemeBinding Light=#F4F2FB, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <!-- Resumen general -->
+            <Border Padding="18" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#512BD4" Offset="0.0" />
+                        <GradientStop Color="#8E6CF0" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="📦 Mi inventario" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                    <Label x:Name="lblResumen" FontSize="14" TextColor="#EDE7FF" />
+                    <Label x:Name="lblValorTotal" FontSize="14" FontAttributes="Bold" TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- MAESTRO: lista horizontal de categorías -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Categorías" Style="{StaticResource TituloSeccion}" />
+                <Button Grid.Column="1" Text="＋ Nueva" Style="{StaticResource BotonSecundario}"
+                        HeightRequest="38" FontSize="13" Clicked="cmdNueva_Clicked" />
+            </Grid>
+
+            <CollectionView x:Name="lstCategorias"
+                            HeightRequest="112"
+                            SelectionMode="Single"
+                            SelectionChanged="lstCategorias_SelectionChanged">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="ent:Categoria">
+                        <Border Style="{StaticResource Tarjeta}" WidthRequest="132" Padding="10" Margin="2,4">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="Stroke" Value="#512BD4" />
+                                                <Setter Property="StrokeThickness" Value="3" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+                            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="{Binding Icono}" FontSize="28" HorizontalOptions="Center" />
+                                <Label Text="{Binding Nombre}" Style="{StaticResource TextoNormal}"
+                                       FontAttributes="Bold" FontSize="14" LineBreakMode="TailTruncation"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding Resumen}" Style="{StaticResource TextoSecundario}"
+                                       FontSize="12" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Formulario de la categoría seleccionada -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="lblModoCategoria" Text="Nueva categoría" Style="{StaticResource TituloSeccion}" FontSize="16" />
+
+                    <Label Text="NOMBRE" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtNombre" Placeholder="Ej. Comestibles" />
+
+                    <Label Text="DESCRIPCIÓN" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtDescripcion" Placeholder="Ej. Alimentos no perecibles" />
+
+                    <Label Text="ICONO" Style="{StaticResource Etiqueta}" />
+                    <Picker x:Name="pickIcono" Title="Elija un icono" FontSize="20" />
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,10,0,0">
+                        <Button Text="Guardar" Style="{StaticResource BotonPrimario}" Clicked="cmdGuardar_Clicked" />
+                        <Button Grid.Column="1" Text="Limpiar" Style="{StaticResource BotonSecundario}" Clicked="cmdNueva_Clicked" />
+                        <Button Grid.Column="2" x:Name="cmdEliminar" Text="Eliminar" Style="{StaticResource BotonPeligro}" Clicked="cmdEliminar_Clicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- DETALLE: productos de la categoría seleccionada -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label x:Name="lblProductosTitulo" Text="Productos" Style="{StaticResource TituloSeccion}" />
+                <Button Grid.Column="1" Text="＋ Producto" Style="{StaticResource BotonPrimario}"
+                        HeightRequest="38" FontSize="13" Clicked="cmdNuevoProducto_Clicked" />
+            </Grid>
+
+            <SearchBar x:Name="txtBuscar" Placeholder="Buscar por nombre o marca…" TextChanged="txtBuscar_TextChanged" />
+
+            <VerticalStackLayout x:Name="panelProductos" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="ent:Producto">
+                        <Border Style="{StaticResource Tarjeta}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="Producto_Tapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Nombre}" Style="{StaticResource TextoNormal}" FontAttributes="Bold" />
+                                    <Label Text="{Binding MarcaTexto}" Style="{StaticResource TextoSecundario}" />
+                                    <Label Text="{Binding Descripcion}" Style="{StaticResource TextoSecundario}"
+                                           LineBreakMode="TailTruncation" MaxLines="1" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="End">
+                                    <Label Text="{Binding PrecioTexto}" FontAttributes="Bold" FontSize="16"
+                                           TextColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}" HorizontalOptions="End" />
+                                    <Label Text="{Binding StockTexto}" FontSize="12" HorizontalOptions="End"
+                                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding StockBajo}" Value="True">
+                                                <Setter Property="TextColor" Value="#D32F2F" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label x:Name="lblVacio" Style="{StaticResource TextoSecundario}"
+                   HorizontalOptions="Center" HorizontalTextAlignment="Center" Margin="0,10" />
+
+            <Label Text="🔴 Stock bajo: 5 unidades o menos" Style="{StaticResource TextoSecundario}"
+                   FontSize="11" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

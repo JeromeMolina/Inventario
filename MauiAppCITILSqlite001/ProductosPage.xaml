@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiAppCITILSqlite001.ProductosPage"
+             Title="Producto"
+             BackgroundColor="{AppThemeBinding Light=#F4F2FB, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="lblModo" Text="Nuevo producto" Style="{StaticResource TituloSeccion}" />
+
+                    <Label Text="CATEGORÍA" Style="{StaticResource Etiqueta}" />
+                    <Picker x:Name="pickerCategoria" Title="Seleccione la categoría"
+                            ItemDisplayBinding="{Binding NombreConIcono}" />
+
+                    <Label Text="NOMBRE" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtNombre" Placeholder="Ej. Aceite de oliva" />
+
+                    <Label Text="MARCA" Style="{StaticResource Etiqueta}" />
+                    <Entry x:Name="txtMarca" Placeholder="Ej. Olivetto" />
+
+                    <Label Text="DESCRIPCIÓN" Style="{StaticResource Etiqueta}" />
+                    <Editor x:Name="txtDescripcion" Placeholder="Detalle del producto" HeightRequest="80" AutoSize="Disabled" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="PRECIO ($)" Style="{StaticResource Etiqueta}" />
+                            <Entry x:Name="txtPrecio" Placeholder="0.00" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="STOCK" Style="{StaticResource Etiqueta}" />
+                            <Entry x:Name="txtStock" Placeholder="0" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Guardar" Style="{StaticResource BotonPrimario}" Clicked="cmdGuardar_Clicked" />
+                <Button Grid.Column="1" Text="Volver" Style="{StaticResource BotonSecundario}" Clicked="cmdVolver_Clicked" />
+            </Grid>
+            <Button x:Name="cmdEliminar" Text="Eliminar producto" Style="{StaticResource BotonPeligro}"
+                    Clicked="cmdEliminar_Clicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
